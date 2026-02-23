@@ -1,0 +1,12 @@
+{
+  "packageDirectories": [
+    {
+      "path": "force-app",
+      "default": true
+    }
+  ],
+  "name": "RickAndMortyFinalProject",
+  "namespace": "",
+  "sfdcLoginUrl": "https://orgfarm-8281cbd924-dev-ed.develop.my.salesforce.com",
+  "sourceApiVersion": "65.0"
+}
