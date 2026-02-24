@@ -1,18 +1,38 @@
 public with sharing class RickAndMortyPaginationController {
+    public static final Integer PAGE_SIZE = 10;
 
-
-    public static getCharacters(
+    @AuraEnabled(cacheable = true)
+    public static PagedResultDTO getCharacters(
         String searchTerm,
         String status, 
         String gender, 
-        String pageNumber,
-        Integer tamanhoDeRetorno){
+        Integer pageNumber){
 
             String filtro = getFilter(status, gender, searchTerm);
+            
+            //Integer quantidadeDeRegistros = [SELECT COUNT(Id) FROM Character__c WHERE :filtro];
+            String countQuery = 'SELECT COUNT() FROM Character__c WHERE ' + filtro;
+            Integer quantidadeDeRegistros = Database.countQuery(countQuery);
+            
+            String query = 'SELECT Id,Name FROM Character__c WHERE '+
+                            filtro+
+                            ' ORDER BY Name ASC'+
+                            ' LIMIT '+ PAGE_SIZE+
+                            ' OFFSET '+ (pageNumber - 1) * PAGE_SIZE;
+            
+            List<Character__c> characters = Database.query(query);
 
+            PagedResultDTO pageResult = new PagedResultDTO(
+                pageSize = PAGE_SIZE,
+                pageNumber = pageNumber,
+                totalItemCount = quantidadeDeRegistros,
+                records = characters
+            );
+
+            return pageResult;
     }
 
-    private String getFilter(String status, String gender, String searchTerm){
+    private static String getFilter(String status, String gender, String searchTerm){
         List<String> filtros = new List<String>();
 
         if(status.isNotBlank()){
@@ -22,6 +42,7 @@ public with sharing class RickAndMortyPaginationController {
             filtros.add('gender__c = :gender');
         }
         if(searchTerm.isNotBlank()){
+            searchTerm = '%'+searchTerm+'%';
             filtros.add('Name LIKE :searchTerm');
         }
 
@@ -29,10 +50,10 @@ public with sharing class RickAndMortyPaginationController {
     }
 
 
-    public class PagedResult{
-        public Integer pageSize {get; set;}
-        public Integer pageNumber {get; set;}
-        public Integer totalItemCount {get; set;}
-        public List<Character__c> records {get; set;}
+    public class PagedResultDTO{
+        @AuraEnabled public Integer pageSize {get; set;}
+        @AuraEnabled public Integer pageNumber {get; set;}
+        @AuraEnabled public Integer totalItemCount {get; set;}
+        @AuraEnabled public List<Character__c> records {get; set;}
     }
 }
