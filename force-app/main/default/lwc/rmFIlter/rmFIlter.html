@@ -1,0 +1,34 @@
+<template>
+    <div>
+        <lightning-input 
+                        type="search" 
+                        label="Nome do personagem"
+                        onchange={handleFiltro}
+                        value={searchText}
+                        placeholder="Digite o nome do personagem desejado"
+                        ></lightning-input>
+        <div>
+            <template lwc:if={flagPicklist}>
+                <lightning-radio-group
+                                    name="gender"
+                                    label="Selecione o gênero dos personagens"
+                                    options={genderPicklistValues}
+                                    value={genderSelectedValue}
+                                    required
+                                    type="radio"></lightning-radio-group>
+                
+                <lightning-radio-group
+                                    name="status"
+                                    label="Seleione o status dos personagens"
+                                    options={statusPicklistValues}
+                                    value={statusSelectedValue}
+                                    required
+                                    type="radio">
+
+                </lightning-radio-group>
+            </template>
+        </div>
+
+        <lightning-button label="Filtrar" variant="brand" onclick={handleFiltro}></lightning-button>
+    </div>
+</template>

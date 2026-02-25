@@ -1,0 +1,9 @@
+<template>
+    <div class="slds-grid slds-wrap">
+        <template for:each={characters} for:item="char">
+            <lightning-layout-item key={char.Id} size="12" medium-device-size="3">
+                <c-rm-character-item personagem={char}></c-rm-character-item>
+            </lightning-layout-item>
+        </template>
+    </div>
+</template>
